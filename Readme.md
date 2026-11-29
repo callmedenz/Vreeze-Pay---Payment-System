@@ -1,11 +1,11 @@
-//Payment System
+Episode 1 ---- //Payment System
 
 ==============Hard parts :- 
 
 1. Two hundred transfers at once
 2. Twenty retries, one Payment
 3. A crash in the middle of Payment
-4. Dead letters, replayed              #Dead letters are messages that a system tried to process but failed every time. After a set number of failed attempts, the system gives up and parks them in a special "dead letter queue" (DLQ) so they don't clog up the main pipeline.
+4. Dead letters, replayed              (Dead letters are messages that a system tried to process but failed every time. After a set number of failed attempts, the system gives up and parks them in a special "dead letter queue" (DLQ) so they don't clog up the main pipeline).
 
 
 
@@ -45,3 +45,62 @@ Clients - Api Gateaway (REST, JWT auth, Rate limiting) - Auth service (user, JWT
 13. kubernetes - deploys 
 
 NO framework and ORM 
+
+
+====================Things we did :-
+
+1. docker compose (postgres, redis, nats)
+2. wallet service skeleton (health check, graceful shutdown)
+
+
+
+Episode 2 ---- //Designing a double entry ledge (Making our postgres schema strong soo it wont store untill the money is added up fully)
+
+1. Postgres17
+2. double entry        (every moment is being recorded 2 times, it tracks from where money came and where it is going), (in every transaction :- total debit = total credit ).
+3. golang-migrate
+4. constraint triggers
+5. int64 money
+
+
+=============Where does the balance live ?
+
+1. A balance column (wrong way)
+2. Derived from entries  (correct way)
+
+============Ledge schema :-                               [ 1 <---- 3 ----> 2 ]
+
+1. accounts (hold moneys)
+
+- id                    uuid pk
+- owner_id              uuid  
+- name                  txt
+- currency              txt
+- normal_balance        entry_direction
+- createdd_at           timestamp
+
+2. transactions (the journal)
+
+- id                    uuid pk
+- description           txt
+- created_at            timestamp
+
+3. entries (lines of transactions)
+
+- id                    bigint pk
+- trans_id              uuid fk
+- acc_id                uuid fk
+- direction             entry_direction
+- amount                bigint
+- currency              txt
+- created_at            timestamp
+
+
+=================Rules of database :-
+
+1. amount > 0
+2. direction: debit | credit
+3. currency ~ '^[A-Z]{3}$'
+4. entry currency = acc currency
+5. debits = credit, per transaction
+6. append only  
