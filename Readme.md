@@ -104,3 +104,39 @@ Episode 2 ---- //Designing a double entry ledge (Making our postgres schema stro
 4. entry currency = acc currency
 5. debits = credit, per transaction
 6. append only  
+
+
+Episode 3 ---- //Type-Safe SQL with sqlc + pgx
+
+1. SQLC                     (write sql, generate type-safe go)
+2. Pgx v5 and pgxpool       (a tuned connection pool, a readlines check)
+3. The wallet store         (a repo layer, atomic database transactions)
+4. Integration tests        (against the real postgres in Docker)
+
+
+=============Three wats to talk to Postgres using Go :-
+
+1. database/sql by hand 
+Good we can use this but we might get some problem's like : 
+- coloumn order lives in 2 places
+- a typo is found at runtime
+- pages of scanning boilerplate 
+
+2. ORM (Object relational mapping)
+Slighly better then database/sql by hands but same problem's :
+- Hides the sql that actually runs.
+- N+1 queries and surpise joins.
+- Fights views, triggers and CET'S.
+
+3. SQLC (sqlc is an open-source command-line tool that generates fully type-safe, idiomatic code from SQL queries.)
+Way better then above 2 and has advantages from them like :
+- You can write real sql. 
+- Checked againt the schema when you generate 
+- Plain GO: no reflection and magic.
+
+===================How SQLC works :
+
+![alt text](image.png)
+
+
+
