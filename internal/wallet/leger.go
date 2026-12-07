@@ -3,7 +3,6 @@ package wallet
 import (
 	"context"
 	"fmt"
-	"runtime/trace"
 
 	"github.com/callmedenz/payments/internal/wallet/walletdb"
 	"github.com/google/uuid"
@@ -42,7 +41,7 @@ func (s *Store) inTx(ctx context.Context, fn func(q*walletdb.Queries) error) err
 	//Rollback is no op once the transaction has commited, so deffering it convers every early return, and even a panic, in one line
 	defer tx.Rollback(ctx)
 
-	if err != fn(s.q.WithTx(tx); err != nil){
+	if err := fn(s.q.WithTx(tx)); err != nil {
 		return err
 	}	
 

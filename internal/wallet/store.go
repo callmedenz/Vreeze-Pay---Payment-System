@@ -10,6 +10,7 @@ import (
 	"github.com/callmedenz/payments/internal/wallet/walletdb"
 	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5"
+	"github.com/jackc/pgx/v5/pgxpool"
 )
 
 //The generated models double as our domain types for now. The aliases mean callers only ever import package wallet, never walletdb.
@@ -40,7 +41,7 @@ type Store struct{
 }
 
 //NewStore returns a store that runs its queries on pool.
-func NewStore (pool *pgxpool.Pool) *store{
+func NewStore (pool *pgxpool.Pool) *Store{
 	return &Store{pool: pool, q: walletdb.New(pool)}
 }
 
