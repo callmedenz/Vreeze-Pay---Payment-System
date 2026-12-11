@@ -164,3 +164,25 @@ A new postgres connection costs a TCP handshake, authentication and a whole back
 -------> Not balanced: errors (check_validation: everything gets rolled back)
 
 ![](image_2.png)
+
+
+
+Episode 4 //Config, Logging and Errors
+(Typed configuration, strutured logs with request ID's, a middleware chain and errros that maps cleanly to HTTP)
+
+A middleware chain -> Every request passes through the same layers before it reaches a handler.
+
+![](image_3.png)
+
+  1. A middleware is a function -> it wraps the http.handler and wraps it to the next handler, and runs before and after it.
+  2. Order matters -> outermost layer sees the request first and reponse later, the access log must see the 500 that Recover writes.
+
+
+Configuration from the enviorment -> Every app follows the same build, only the enviorment changes. 
+
+![](image_4.png)
+
+1. Most of them are default in every apps but changes are in enviorments.
+2. Everything must run fully once and give us the feedback of the every problem at once. 
+3. Parsed and validation on startup, never halfway.
+4. type config struct -> everything must be config according to the structure of the program.
